@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#122e2d">
+<title>Lily 的西湖报亭 · 3D 作品集</title>
+<link rel="icon" href="./art/lake.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="./main.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="music" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q3 4 0 8m3-11q6 7 0 14"/></symbol>
+ <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16.5 9.5l5 5m0-5-5 5"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 8.8 3.3C14.5 12.7 12 13 12 16m0 4v.1" stroke-width="2.3"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3.5 2 4v15c3-.5 7 0 10 2 3-2 7-2.5 10-2V4c-3-.5-7 0-10 2v15"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="dial" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.5-6.25l2 2m0-5V8h-5M8 16l8-8" stroke-width="2"/></symbol>
+ <symbol id="drag" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 7v3"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+</svg>
+<main aria-label="在西湖报亭漫游">
+ <canvas id="world" aria-label="西湖边的三维报亭，拖动转向，WASD 自由走动，点击地面前往或停下。"></canvas>
+ <div class="shade"></div>
+ <header>
+  <button id="home" title="回到湖边"><img src="./art/lake.svg" alt=""><span><strong><i>Lily</i> 的西湖报亭</strong><small>WEST LAKE · HANGZHOU</small></span></button>
+  <nav aria-label="快捷访问">
+   <button id="index"><svg><use href="#book"/></svg>作品目录</button>
+   <button id="cv">个人简历<svg><use href="#up"/></svg></button>
+   <i></i>
+   <button id="sound" class="round" aria-label="开启环境声" aria-pressed="false" title="开启环境声"><svg><use href="#silent"/></svg></button>
+   <button id="guide" class="round" aria-label="操作说明" title="操作说明"><svg><use href="#help"/></svg></button>
+   <button id="full" class="round" aria-label="切换全屏" title="切换全屏"><svg><use href="#zoom"/></svg></button>
+  </nav>
+ </header>
+ <button id="target" class="pin" hidden><span>走近报亭</span></button>
+ <button id="extra" class="pin small" hidden><span>全部作品</span></button>
+ <button id="dialHit" aria-label="顺时针转动旋钮" hidden><svg viewBox="0 0 100 100"><path d="M15 22A46 46 0 0 1 95 50L89 43M95 50l4-9"/><path d="M84 78A46 46 0 0 1 5 50l6 7M5 50l-4 9"/></svg></button>
+ <button id="egg" aria-label="打开胶囊" hidden></button>
+ <footer>
+  <div class="controls">
+   <div id="pad" role="group" aria-label="拖动摇杆自由移动">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="m44 17 6-6 6 6M44 83l6 6 6-6M17 44l-6 6 6 6M83 44l6 6-6 6"/></svg>
+    <span id="stick"></span>
+   </div>
+   <div id="tip">
+    <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> 自由移动</div>
+    <small>拖动环顾 · 点击地面行走</small>
+   </div>
+  </div>
+  <div class="actions">
+   <button id="advance" class="cta"><span>走近报亭</span><svg><use href="#arrow"/></svg></button>
+  </div>
+ </footer>
+ <section id="gacha" hidden aria-labelledby="gTitle">
+  <div class="ticket">
+   <div class="eyebrow">西湖报亭<span>·</span>扭蛋券 <b>壹次</b></div>
+   <div id="before">
+    <h2 id="gTitle">扭一颗灵感</h2>
+    <p>选个主题，看看会转出哪件作品。</p>
+    <div id="choices" aria-label="扭蛋主题" role="group">
+     <button data-theme="0" aria-pressed="true"><i></i>影像创作</button>
+     <button data-theme="1"><i></i>AI 工具</button>
+     <button data-theme="2"><i></i>运营现场</button>
+    </div>
+    <div class="tear"></div>
+    <div id="prompt" role="status" aria-live="polite">顺时针拖动机器上的旋钮，或点击下方按钮。</div>
+    <button class="cta ink" id="spin"><svg><use href="#dial"/></svg><span>转动旋钮</span></button>
+   </div>
+   <div id="after" hidden aria-live="polite">
+    <h2></h2><img alt=""><p></p>
+    <div><button id="again">再扭一次</button><button id="read" class="cta ink">查看作品<svg><use href="#arrow"/></svg></button></div>
+   </div>
+  </div>
+ </section>
+ <button id="leave" title="退回店内 (Esc)" hidden><svg><use href="#arrow"/></svg>退回店内</button>
+ <div id="live" aria-live="polite" class="sr"></div>
+</main>
+<dialog aria-labelledby="paperTitle"><div class="paper">
+ <div class="top"><button id="back"><svg><use href="#arrow"/></svg>目录</button><small>湖畔报刊　/　LILY YANG</small><button class="round" id="close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+ <div id="contents"></div>
+</div></dialog>
+<div id="loading" role="status"><img src="./art/lake.svg" alt=""><p>正在走向西湖边…</p><i></i></div>
+</body>
+</html>
