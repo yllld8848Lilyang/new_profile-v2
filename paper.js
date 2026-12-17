@@ -1,3 +1,5 @@
+import { fusionPage, bindFusion } from './fusion.js';
+
 // 摘自「前期参考/素材核对/data.js」。样板独立运行，只收录可公开的描述和作品链接。
 const works = {
   biskery: {
@@ -21,17 +23,8 @@ const works = {
     links: [['在飞书看第一集节选', 'https://tcnpfwyj6tq8.feishu.cn/file/DCJ6bVuXCoJSurx1DdxcP3IYnHb']]
   },
   fusion: {
-    title: 'FUSION UGC 与视觉创作', role: '品牌联络、出镜与剪辑', time: '2026',
-    tagline: '旅行转换插头短片、账号视觉与活动海报',
-    body: [
-      '在利兹大学的小组创作中，我用校园、旅行和居家三个场景展示不同插座带来的麻烦。我负责转换插头短片的出镜和剪辑，成片发布在小组的 Instagram 账号上。',
-      '我还用 AI 辅助制作 FUSION 的头像、撰写简介，并联系本地烘焙店 The Biskery，制作了探店和 AI 广告两支短片。'
-    ],
-    extra: {
-      title: '视觉与视频创作',
-      body: '在旅行短片《跟着 Rush 旅行》里，我用镜头串起一次户外体验。做活动海报时，我把同样的故事凝练成一张图。'
-    },
-    links: [['查看小组作品仓库', 'https://github.com/yllld8848Lilyang/UGC-PROFILE']]
+    title: 'FUSION · UGC 短片作品集',
+    tagline: '6 支品牌短片、Instagram 数据与 AI 广告幕后'
   },
   insightloop: {
     title: 'InsightLoop', role: '产品设计与开发',
@@ -107,7 +100,11 @@ const works = {
     body: [
       '为了让参加过活动的人继续分享旅途，我用代金券鼓励大家带上 #RushOutdoor 发布笔记。',
       '我还重写了线路介绍，围绕行程和装备策划主题活动。原先报名较少的线路，报名人数也有了回升。'
-    ]
+    ],
+    extra: {
+      title: '视觉与视频创作',
+      body: '在旅行短片《跟着 Rush 旅行》里，我用镜头串起一次户外体验。做活动海报时，我把同样的故事凝练成一张图。'
+    }
   },
   yunshiji: {
     title: '孕食记与校青年融媒体中心', role: '三创赛团队负责人', time: '2023.08–2024.06',
@@ -154,6 +151,7 @@ function resume() {
     }).join('') + `
     <h3>项目与校园经历</h3>` +
     row('insightloop', 'InsightLoop', '独立设计与开发问卷助手') +
+    row('fusion', works.fusion.title, '品牌联络、出镜、剪辑与 AI 广告制作') +
     row('biskery', 'The Biskery', '品牌合作、探店短片与 AI 广告') +
     row('yunshiji', works.yunshiji.title, '三创赛团队负责人、校青年融媒体中心主任');
 }
@@ -194,13 +192,21 @@ export function createPaper() {
   const dialog = document.querySelector('dialog');
   const contents = dialog.querySelector('#contents');
   const back = dialog.querySelector('#back');
-  const pages = { index: catalog, cv: resume, guide };
+  const pages = { index: catalog, cv: resume, guide, fusion: fusionPage };
   let current;
   let previous;
 
+  function clearFusionLink() {
+    if (location.hash === '#fusion') history.replaceState(history.state, '', location.href.split('#')[0]);
+  }
+  dialog.addEventListener('close', clearFusionLink);
+
   function render(id, restore) {
+    if (current === 'fusion' && id !== current) clearFusionLink();
     current = id;
+    dialog.classList.toggle('fusion-open', id === 'fusion');
     contents.innerHTML = Object.hasOwn(pages, id) ? pages[id]() : article(id);
+    if (id === 'fusion') bindFusion(contents);
     const destination = previous?.id ?? 'index';
     back.style.visibility = id === 'index' ? 'hidden' : 'visible';
     back.innerHTML = arrow + (destination === 'cv' ? '简历' : '目录');

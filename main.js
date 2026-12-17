@@ -10,6 +10,11 @@ import {createSound} from './sound.js';
 const $=s=>document.querySelector(s);
 const body=document.body,canvas=$('#world'),dialog=$('dialog');
 const paper=createPaper(),sound=createSound();
+function openSharedProject(){
+  if(location.hash==='#fusion')paper.show('fusion');
+}
+openSharedProject();
+window.addEventListener('hashchange',openSharedProject);
 for(const page of ['index','cv','guide']) $('#'+page).onclick=()=>paper.show(page);
 const mute=$('#sound');
 mute.onclick=()=>{
@@ -212,7 +217,7 @@ function start(scene){
   function render(now){
     const dt=previous?Math.min(.18,(now-previous)/1000):0;
     previous=now;
-    if(!document.hidden&&!dialog.open){
+    if(!document.hidden&&(!dialog.open||!body.classList.contains('loaded'))){
       time+=dt;
       const input={
         forward:walkY+Math.max(down('KeyW'),down('ArrowUp'))-Math.max(down('KeyS'),down('ArrowDown')),
